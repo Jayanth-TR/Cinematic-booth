@@ -1,0 +1,101 @@
+:root {
+  --bg-color: #18110D;
+  --surface-color: #241A14;
+  --surface-secondary: #32241C;
+  --border-color: #463327;
+  --primary-text: #F7EFE6;
+  --secondary-text: #B8A394;
+  --royal-gold: #C89B3C;
+  --bright-gold: #DFB75B;
+  --button-white: #FFFFFF;
+  --button-text: #18110D;
+  --font-arial: Arial, Helvetica, sans-serif;
+}
+
+body, html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  font-size: 15px;
+  background-color: var(--bg-color);
+  color: var(--primary-text);
+  font-family: var(--font-arial);
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-family: var(--font-arial);
+  font-weight: 700;
+  color: var(--primary-text);
+}
+
+p {
+  margin: 0;
+  color: var(--secondary-text);
+  font-family: var(--font-arial);
+}
+
+button {
+  font-family: var(--font-arial);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-color);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--surface-secondary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--royal-gold);
+}
+
+.quantum-bg, .cinema-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 0%, #2C1F17 0%, #18110D 70%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+@media print {
+  @page {
+    size: 4in 6in portrait;
+    margin: 0;
+  }
+  body, html {
+    background: #FFFFFF !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only-sheet {
+    display: flex !important;
+    width: 4in !important;
+    height: 6in !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    page-break-after: avoid;
+  }
+}
