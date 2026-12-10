@@ -9,7 +9,7 @@ export const TOLLYWOOD_TEMPLATES = [
     movie: 'RRR',
     title: 'RRR — Naatu Naatu Dance',
     themeLabel: 'Naatu Naatu Dance Theme',
-    tagline: 'Iconic hook step at the neoclassical palace courtyard.',
+    tagline: '1920s formal costume at the neoclassical palace courtyard.',
     posters: {
       Male: '/posters/male/rrr-naatu.jpg',
       Female: '/posters/female/rrr-naatu.jpg',
@@ -17,8 +17,9 @@ export const TOLLYWOOD_TEMPLATES = [
     accentColor: '#C89B3C',
     Icon: Music,
     prompts: {
-      Male: 'Keep the exact face and identity of the person in the uploaded image. A vibrant, joyful medium-full cinematic portrait of [subject from reference photo] performing the energetic Naatu Naatu dance hook step with their face clearly visible and facing forward. He is dressed in 1920s British-era formal attire with a crisp cream button-down shirt with rolled-up sleeves, brown suspenders, pleated trousers, and leather dress shoes, kicking up dust on a gravel courtyard. Behind him is a grand neoclassical white palace with columns, seated British officers applauding at garden tables, and traditional Indian dhol drummers. Bright natural sunlight, dynamic motion, photorealistic, 4x6 portrait aspect ratio.',
-      Female: 'Keep the exact face and identity of the person in the uploaded image. A vibrant, joyful medium-full cinematic portrait of [subject from reference photo] performing the energetic Naatu Naatu dance hook step with her face clearly visible and facing forward. She is dressed in 1920s period celebration attire—a crisp cream tailored blouse with rolled-up sleeves, brown suspenders, high-waisted pleated trousers, and vintage leather shoes, kicking up dust on a gravel courtyard. Behind her is a grand neoclassical white palace with columns, seated British officers applauding at garden tables, and traditional Indian dhol drummers. Bright natural sunlight, dynamic motion, photorealistic, 4x6 portrait aspect ratio.',
+      Male: 'Keep the exact, natural, unretouched face, pose, and identity of the person in the uploaded image. A natural, realistic on-set DSLR portrait of [subject from reference photo] standing naturally and facing the camera—do NOT make him dance or change his pose into a dance step. Change only his outfit to a 1920s period formal costume: a crisp cream button-down shirt with rolled-up sleeves, brown suspenders, pleated trousers, and leather dress shoes. Place him on a sunlit gravel courtyard in front of a neoclassical white palace with columns, seated guests at garden tables, and traditional Indian dhol drummers in the background. Natural daylight, authentic real-life photography, 4x6 portrait aspect ratio.',
+      Female: 'Keep the exact, natural, unretouched face, pose, and identity of the person in the uploaded image. A natural, realistic on-set DSLR portrait of [subject from reference photo] standing naturally and facing the camera—do NOT make her dance or change her pose into a dance step. Change only her outfit to a 1920s period formal costume: a crisp cream tailored blouse with rolled-up sleeves, brown suspenders, high-waisted pleated trousers, and vintage leather shoes. Place her on a sunlit gravel courtyard in front of a neoclassical white palace with columns, seated guests at garden tables, and traditional Indian dhol drummers in the background. Natural daylight, authentic real-life photography, 4x6 portrait aspect ratio.',
+      Both: 'Keep the exact, natural, unretouched faces, poses, and identities of ALL people in the uploaded group photo. A natural, realistic on-set DSLR group portrait of [subject from reference photo] standing naturally together and facing the camera—do NOT make them dance. Change only their outfits to 1920s period formal costumes: men wearing crisp cream button-down shirts with rolled-up sleeves, brown suspenders, pleated trousers, and leather dress shoes; women wearing crisp cream tailored blouses with rolled-up sleeves, brown suspenders, high-waisted pleated trousers, and vintage leather shoes. Place the group on a sunlit gravel courtyard in front of a neoclassical white palace with columns, seated guests at garden tables, and traditional Indian dhol drummers in the background. Natural daylight, authentic real-life photography, 4x6 portrait aspect ratio.',
     },
   },
   {
@@ -34,8 +35,9 @@ export const TOLLYWOOD_TEMPLATES = [
     accentColor: '#C89B3C',
     Icon: Compass,
     prompts: {
-      Male: 'Keep the exact face and identity of the person in the uploaded image. A thrilling, cinematic adventure portrait of [subject from reference photo] inspired by the movie Jurassic Park. He is wearing 1990s explorer attire—a rugged khaki button-up shirt with rolled-up sleeves, a dark utility vest, cargo trousers, a leather belt, and muddy hiking boots—holding a glowing red emergency flare. Standing in a dense, misty prehistoric tropical rainforest next to a muddy, rain-splattered classic green-and-yellow Jurassic Park Ford Explorer, with a towering Tyrannosaurus Rex emerging from the jungle ferns in the background. Dramatic stormy lighting, rain droplets, atmospheric fog, photorealistic, 4x6 portrait aspect ratio.',
-      Female: 'Keep the exact face and identity of the person in the uploaded image. A thrilling, cinematic adventure portrait of [subject from reference photo] inspired by the movie Jurassic Park. She is wearing 1990s explorer attire—a rugged khaki button-up shirt with rolled-up sleeves, a dark utility vest, cargo trousers, a leather belt, and muddy hiking boots—holding a glowing red emergency flare. Standing in a dense, misty prehistoric tropical rainforest next to a muddy, rain-splattered classic green-and-yellow Jurassic Park Ford Explorer, with a towering Tyrannosaurus Rex emerging from the jungle ferns in the background. Dramatic stormy lighting, rain droplets, atmospheric fog, photorealistic, 4x6 portrait aspect ratio.',
+      Male: 'Keep the exact, natural, unretouched face and identity of the person in the uploaded image. A realistic, candid on-set adventure photograph of [subject from reference photo]. He is wearing 1990s explorer attire—a rugged khaki button-up shirt with rolled-up sleeves, a dark utility vest, cargo trousers, a leather belt, and hiking boots—holding a red emergency flare. Standing in a misty tropical rainforest next to a classic green-and-yellow safari off-road SUV, with a towering Tyrannosaurus Rex partially visible among the jungle ferns in the background. Natural overcast lighting, realistic real-camera photography, 4x6 portrait aspect ratio.',
+      Female: 'Keep the exact, natural, unretouched face and identity of the person in the uploaded image. A realistic, candid on-set adventure photograph of [subject from reference photo]. She is wearing 1990s explorer attire—a rugged khaki button-up shirt with rolled-up sleeves, a dark utility vest, cargo trousers, a leather belt, and hiking boots—holding a red emergency flare. Standing in a misty tropical rainforest next to a classic green-and-yellow safari off-road SUV, with a towering Tyrannosaurus Rex partially visible among the jungle ferns in the background. Natural overcast lighting, realistic real-camera photography, 4x6 portrait aspect ratio.',
+      Both: 'Keep the exact, natural, unretouched faces and identities of ALL people in the uploaded group photo. A realistic, candid on-set adventure group photograph of [subject from reference photo]. Dress everyone in 1990s explorer attire—rugged khaki button-up shirts with rolled-up sleeves, dark utility vests, cargo trousers, leather belts, and hiking boots—with one person holding a red emergency flare. Standing together in a misty tropical rainforest next to a classic green-and-yellow safari off-road SUV, with a towering Tyrannosaurus Rex partially visible among the jungle ferns in the background. Natural overcast lighting, realistic real-camera photography, 4x6 portrait aspect ratio.',
     },
   },
   {
@@ -51,8 +53,9 @@ export const TOLLYWOOD_TEMPLATES = [
     accentColor: '#C89B3C',
     Icon: Shield,
     prompts: {
-      Male: 'Keep the exact face and identity of the person in the uploaded image. An epic, cinematic superhero movie poster shot of [subject from reference photo] stepping through a glowing, spinning golden-orange Doctor Strange spark portal into the iconic Avengers: Endgame "Avengers Assemble" battlefield. He is wearing battle-damaged, weathered futuristic nano-tech armor with glowing blue arc-reactor accents, standing in a heroic ready-for-battle stance right in front of the large circular golden spark portal. Behind him stretches the massive ruined Endgame battlefield under a smoky, dramatic sky filled with multiple glowing golden portals in the air, futuristic Wakandan and Ravager aircraft emerging from the portals, and an assembled army of armored superheroes standing ready in formation. Warm golden portal rim lighting, swirling fiery sparks, cinematic VFX style, photorealistic, 4x6 portrait aspect ratio.',
-      Female: 'Keep the exact face and identity of the person in the uploaded image. An epic, cinematic superhero movie poster shot of [subject from reference photo] stepping through a glowing, spinning golden-orange Doctor Strange spark portal into the iconic Avengers: Endgame "Avengers Assemble" battlefield. She is wearing battle-damaged, weathered futuristic nano-tech armor with glowing blue arc-reactor accents, standing in a heroic ready-for-battle stance right in front of the large circular golden spark portal. Behind her stretches the massive ruined Endgame battlefield under a smoky, dramatic sky filled with multiple glowing golden portals in the air, futuristic Wakandan and Ravager aircraft emerging from the portals, and an assembled army of armored superheroes standing ready in formation. Warm golden portal rim lighting, swirling fiery sparks, cinematic VFX style, photorealistic, 4x6 portrait aspect ratio.',
+      Male: 'Keep the exact, natural, unretouched face and identity of the person in the uploaded image. A realistic on-set photograph of [subject from reference photo] standing in front of a glowing circular golden-orange spark portal on a dramatic ruined battlefield. He is wearing practical, weathered futuristic titanium tactical armor with a subtle glowing blue circular chest core and blue accents, standing naturally in front of the circular golden spark portal. Behind him is a wide rocky battlefield under a smoky sky with distant glowing golden portals, futuristic aircraft, and assembled armored heroes in the background. Natural lighting on his face, authentic real-life photography without heavy CGI or artificial skin smoothing, 4x6 portrait aspect ratio.',
+      Female: 'Keep the exact, natural, unretouched face and identity of the person in the uploaded image. A realistic on-set photograph of [subject from reference photo] standing in front of a glowing circular golden-orange spark portal on a dramatic ruined battlefield. She is wearing a sleek crimson-red, royal-blue, and metallic-gold tactical superhero suit with a gold star emblem on the chest, golden shoulder accents, and armored gauntlets, standing naturally in front of the circular golden spark portal. Behind her is a wide rocky battlefield under a smoky sky with distant glowing golden portals, futuristic aircraft, and assembled armored heroes in the background. Natural lighting on her face, authentic real-life photography without heavy CGI or artificial skin smoothing, 4x6 portrait aspect ratio.',
+      Both: 'Keep the exact, natural, unretouched faces and identities of ALL people in the uploaded group photo. A realistic on-set group photograph of [subject from reference photo] standing together in front of a glowing circular golden-orange spark portal on a dramatic ruined battlefield. Men are wearing practical, weathered futuristic titanium tactical armor with subtle glowing blue chest-core details, and women are wearing a sleek crimson-red, royal-blue, and metallic-gold tactical superhero suit with a gold star chest emblem. Behind the group is a wide rocky battlefield under a smoky sky with distant glowing golden portals, futuristic aircraft, and assembled armored heroes in the background. Natural lighting on their faces, authentic real-life photography without heavy CGI or artificial skin smoothing, 4x6 portrait aspect ratio.',
     },
   },
   {
@@ -68,8 +71,9 @@ export const TOLLYWOOD_TEMPLATES = [
     accentColor: '#C89B3C',
     Icon: Heart,
     prompts: {
-      Male: 'Keep the exact face and identity of the person in the uploaded image. A classic 90s Bollywood romantic cinema portrait of [subject from reference photo] inspired by Dilwale Dulhania Le Jayenge in the Swiss Alps. He is wearing a vintage black leather biker jacket over a crisp white t-shirt, aviator sunglasses tucked into his collar, blue denim jeans, and sturdy winter boots, holding a classic wooden mandolin. Standing on a bright, snow-covered alpine slope surrounded by lush green pine trees and towering, jagged snow-capped mountain peaks under a clear blue sky. Crisp natural sunlight, nostalgic film grain, photorealistic, 4x6 portrait aspect ratio.',
-      Female: 'Keep the exact face and identity of the person in the uploaded image. A classic 90s Bollywood romantic cinema portrait of [subject from reference photo] inspired by Dilwale Dulhania Le Jayenge in the Swiss Alps. She is wearing a stylish vintage winter jacket over a crisp white knit sweater, aviator sunglasses tucked into her collar, blue denim jeans, and sturdy winter boots, holding a classic wooden mandolin. Standing on a bright, snow-covered alpine slope surrounded by lush green pine trees and towering, jagged snow-capped mountain peaks under a clear blue sky. Crisp natural sunlight, nostalgic film grain, photorealistic, 4x6 portrait aspect ratio.',
+      Male: 'Keep the exact, natural, unretouched face and identity of the person in the uploaded image. A natural, realistic outdoor DSLR portrait of [subject from reference photo] in the Swiss Alps. He is wearing a vintage black leather biker jacket over a crisp white t-shirt, aviator sunglasses tucked into his collar, blue denim jeans, and winter boots, holding a wooden mandolin. Standing on a bright, snow-covered alpine slope surrounded by green pine trees and snow-capped mountain peaks under a clear blue sky. Natural daylight, authentic real-life photography, 4x6 portrait aspect ratio.',
+      Female: 'Keep the exact, natural, unretouched face and identity of the person in the uploaded image. A natural, realistic outdoor DSLR portrait of [subject from reference photo] in the Swiss Alps. She is wearing a vintage winter jacket over a crisp white knit sweater, aviator sunglasses tucked into her collar, blue denim jeans, and winter boots, holding a wooden mandolin. Standing on a bright, snow-covered alpine slope surrounded by green pine trees and snow-capped mountain peaks under a clear blue sky. Natural daylight, authentic real-life photography, 4x6 portrait aspect ratio.',
+      Both: 'Keep the exact, natural, unretouched faces and identities of ALL people in the uploaded group photo. A natural, realistic outdoor DSLR group portrait of [subject from reference photo] in the Swiss Alps. Men are wearing vintage black leather biker jackets over crisp white t-shirts with blue denim jeans and winter boots; women are wearing vintage winter jackets over crisp white knit sweaters with blue denim jeans and winter boots, with someone holding a wooden mandolin. Standing together on a bright, snow-covered alpine slope surrounded by green pine trees and snow-capped mountain peaks under a clear blue sky. Natural daylight, authentic real-life photography, 4x6 portrait aspect ratio.',
     },
   },
 ];
@@ -225,7 +229,6 @@ function TemplateCard({ tpl, gender, onSelect }) {
 
 export default function TemplateSelection() {
   const navigate = useNavigate();
-  const userName = sessionStorage.getItem('userName') || 'Guest';
   const [userGender, setUserGender] = useState(sessionStorage.getItem('userGender') || 'Male');
 
   const handleGenderChange = (_, val) => {
@@ -247,7 +250,7 @@ export default function TemplateSelection() {
         prompt: promptText,
       })
     );
-    navigate('/scan');
+    navigate('/loading');
   };
 
   return (
@@ -284,16 +287,13 @@ export default function TemplateSelection() {
       >
         <Button
           startIcon={<ArrowLeft size={16} />}
-          onClick={() => navigate('/')}
+          onClick={() => navigate('/select-gender')}
           sx={{ color: '#FFFFFF', '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.08)' } }}
         >
           Back
         </Button>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-          <Typography variant="body2" sx={{ color: '#B8A394' }}>
-            Guest: <strong style={{ color: '#F7EFE6' }}>{userName}</strong>
-          </Typography>
           <ToggleButtonGroup
             value={userGender}
             exclusive
@@ -319,6 +319,7 @@ export default function TemplateSelection() {
           >
             <ToggleButton value="Male">Male</ToggleButton>
             <ToggleButton value="Female">Female</ToggleButton>
+            <ToggleButton value="Both">Both</ToggleButton>
           </ToggleButtonGroup>
         </Box>
       </Box>

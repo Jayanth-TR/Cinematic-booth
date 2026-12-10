@@ -1,4 +1,5 @@
 import os
+import io
 import re
 import json
 import sqlite3
@@ -7,7 +8,8 @@ import time
 import uuid
 from datetime import datetime
 from typing import Optional
-from fastapi import FastAPI, HTTPException
+from PIL import Image, ImageOps
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -21,9 +23,13 @@ load_dotenv()
 
 app = FastAPI()
 
-# Ensure output directory exists before mounting
+# Ensure output and dslr directories exist before mounting
 os.makedirs("output", exist_ok=True)
 app.mount("/output", StaticFiles(directory="output"), name="output")
+
+DSLR_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "dslr"))
+os.makedirs(DSLR_DIR, exist_ok=True)
+app.mount("/dslr", StaticFiles(directory=DSLR_DIR), name="dslr")
 
 app.add_middleware(
     CORSMiddleware,
@@ -108,7 +114,7 @@ def clean_base64(b64_string: str) -> str:
     return re.sub(r'^data:image\/\w+;base64,', '', b64_string)
 
 @app.post("/api/generate-image")
-def generate_final_image(req: ImageRequest):
+def generate_final_image(req: ImageRequest, request: Request):
     try:
         b64_image_data = clean_base64(req.base64Image)
 
@@ -119,13 +125,14 @@ def generate_final_image(req: ImageRequest):
             body_prompt = f"A high-quality, photorealistic portrait of the exact same person from the attached reference photo. Theme: {req.themeTitle}. Scenario: {req.themeDesc}. The person is wearing clothing that perfectly matches the theme, and is situated in a highly detailed, cinematic environment fitting the scenario."
 
         final_prompt = (
-            "STRICT FACE & IDENTITY LOCK: Using the attached reference photo (Image 1) as the exact facial identity source, "
-            "generate a portrait of THIS EXACT SAME PERSON. You MUST preserve their exact face, bone structure, eyes, eyebrows, "
-            "nose, lips, jawline, skin tone, hair, facial hair, and glasses (if worn in Image 1). "
-            "Do NOT invent a new face, do NOT blend with any celebrity or movie actor's face, and do NOT change their facial features. "
+            "NATURAL PHOTOGRAPHIC REALISM & STRICT IDENTITY LOCK: Using the attached reference photo (Image 1), "
+            "place THIS EXACT REAL PERSON into the scene while keeping their appearance as original and natural as possible. "
+            "Preserve their exact face, natural skin texture, pores, bone structure, eyes, eyebrows, nose, lips, jawline, "
+            "skin tone, hairstyle, facial hair, glasses (if worn), and natural expression from Image 1. "
+            "Do NOT over-process, airbrush, beautify, smooth skin, or make the image look overly AI-generated or CGI. "
             + body_prompt
-            + " Frame the portrait so the person's face is clearly visible, well-lit, and unmistakably identical to Image 1, "
-              "with sharp focus on the face, crystal-clear facial details, no film grain, no noise, no blur."
+            + " Shot on a real 35mm DSLR camera on an actual movie set, natural unretouched human skin, realistic lighting, "
+              "authentic proportions, sharp focus on the face, no artificial glow, no plastic look, no blur."
         )
         
         print("\n" + "="*50)
@@ -155,7 +162,7 @@ def generate_final_image(req: ImageRequest):
                             final_prompt
                         ],
                         config=types.GenerateContentConfig(
-                            temperature=0.35
+                            temperature=0.25
                         )
                     )
                     break
@@ -176,8 +183,15 @@ def generate_final_image(req: ImageRequest):
             if not response or not response.candidates or len(response.candidates) == 0:
                 raise Exception("No candidates generated in response.")
 
+            candidate = response.candidates[0]
+            content = getattr(candidate, 'content', None)
+            parts = getattr(content, 'parts', None) if content else None
+            if not parts:
+                finish_reason = getattr(candidate, 'finish_reason', 'UNKNOWN')
+                raise Exception(f"Model returned no image (finish_reason: {finish_reason}). Please try again.")
+
             found_image_data = None
-            for part in response.candidates[0].content.parts:
+            for part in parts:
                 if getattr(part, 'inline_data', None):
                     found_image_data = part.inline_data.data
                     break
@@ -197,9 +211,13 @@ def generate_final_image(req: ImageRequest):
         os.makedirs(output_dir, exist_ok=True)
         filename = datetime.now().strftime("%Y%m%d_%H%M%S") + ".jpg"
         filepath = os.path.join(output_dir, filename)
-        
-        with open(filepath, "wb") as f:
-            f.write(base64.b64decode(b64))
+
+        # Enforce exact 4x6 portrait (2:3 aspect ratio, 1200x1800) on the saved output
+        raw_bytes = base64.b64decode(b64)
+        with Image.open(io.BytesIO(raw_bytes)) as img:
+            img = ImageOps.exif_transpose(img).convert("RGB")
+            img_4x6 = ImageOps.fit(img, (1200, 1800), method=Image.Resampling.LANCZOS, centering=(0.5, 0.35))
+            img_4x6.save(filepath, format="JPEG", quality=95)
         
         print(f"Saved generated image to {filepath}")
 
@@ -239,7 +257,7 @@ def generate_final_image(req: ImageRequest):
         print(f"[INFO] Tokens used: Prompt: {prompt_tokens} | Candidates: {candidates_tokens} | Total: {total_tokens}")
         
         return {
-            "imageUrl": f"http://localhost:8000/output/{filename}",
+            "imageUrl": f"/output/{filename}",
             "geminiProcessingTime": elapsed_time,
             "usage": {
                 "promptTokens": prompt_tokens,
@@ -253,8 +271,9 @@ def generate_final_image(req: ImageRequest):
 
 
 @app.get("/api/images")
-def list_generated_images():
+def list_generated_images(request: Request):
     try:
+        base_url = str(request.base_url).rstrip("/")
         output_dir = "output"
         os.makedirs(output_dir, exist_ok=True)
         metadata = load_metadata()
@@ -266,7 +285,7 @@ def list_generated_images():
                 meta = metadata.get(fname, {})
                 files.append({
                     "filename": fname,
-                    "imageUrl": f"http://localhost:8000/output/{fname}",
+                    "imageUrl": f"/output/{fname}",
                     "userName": meta.get("userName", ""),
                     "userPhone": meta.get("userPhone", ""),
                     "themeTitle": meta.get("themeTitle", ""),
@@ -283,7 +302,7 @@ def list_generated_images():
         raise HTTPException(status_code=500, detail=str(e))
 
 
-def row_to_guest(row: sqlite3.Row) -> dict:
+def row_to_guest(row: sqlite3.Row, base_url: str = "http://localhost:8000") -> dict:
     img_name = row["image_filename"] or ""
     return {
         "id": row["id"],
@@ -292,15 +311,16 @@ def row_to_guest(row: sqlite3.Row) -> dict:
         "gender": row["gender"],
         "themeTitle": row["theme_title"] or "",
         "imageFilename": img_name,
-        "imageUrl": f"http://localhost:8000/output/{img_name}" if img_name else "",
+        "imageUrl": f"/output/{img_name}" if img_name else "",
         "createdAt": row["created_at"],
         "updatedAt": row["updated_at"],
     }
 
 
 @app.post("/api/guests")
-def create_guest(guest: GuestCreate):
+def create_guest(guest: GuestCreate, request: Request):
     try:
+        base_url = str(request.base_url).rstrip("/")
         now_iso = datetime.now().isoformat()
         conn = get_db_connection()
         cur = conn.execute(
@@ -314,25 +334,27 @@ def create_guest(guest: GuestCreate):
         conn.commit()
         row = conn.execute("SELECT * FROM guests WHERE id = ?", (guest_id,)).fetchone()
         conn.close()
-        return {"guest": row_to_guest(row)}
+        return {"guest": row_to_guest(row, base_url)}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.get("/api/guests")
-def list_guests():
+def list_guests(request: Request):
     try:
+        base_url = str(request.base_url).rstrip("/")
         conn = get_db_connection()
         rows = conn.execute("SELECT * FROM guests ORDER BY id DESC").fetchall()
         conn.close()
-        return {"guests": [row_to_guest(r) for r in rows]}
+        return {"guests": [row_to_guest(r, base_url) for r in rows]}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.put("/api/guests/{guest_id}")
-def update_guest(guest_id: int, guest: GuestUpdate):
+def update_guest(guest_id: int, guest: GuestUpdate, request: Request):
     try:
+        base_url = str(request.base_url).rstrip("/")
         conn = get_db_connection()
         existing = conn.execute("SELECT * FROM guests WHERE id = ?", (guest_id,)).fetchone()
         if not existing:
@@ -356,7 +378,114 @@ def update_guest(guest_id: int, guest: GuestUpdate):
         conn.commit()
         updated = conn.execute("SELECT * FROM guests WHERE id = ?", (guest_id,)).fetchone()
         conn.close()
-        return {"guest": row_to_guest(updated)}
+        return {"guest": row_to_guest(updated, base_url)}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/dslr/latest")
+def get_latest_dslr_image(request: Request, include_base64: bool = True):
+    try:
+        base_url = str(request.base_url).rstrip("/")
+        os.makedirs(DSLR_DIR, exist_ok=True)
+        candidates = []
+        for fname in os.listdir(DSLR_DIR):
+            if fname.lower().endswith((".jpg", ".jpeg", ".png")):
+                fpath = os.path.join(DSLR_DIR, fname)
+                try:
+                    stat = os.stat(fpath)
+                    if stat.st_size > 0:
+                        candidates.append((stat.st_mtime, fname, fpath))
+                except OSError:
+                    continue
+
+        if not candidates:
+            return {"found": False, "dslrDir": DSLR_DIR}
+
+        candidates.sort(key=lambda x: x[0], reverse=True)
+        mtime, fname, fpath = candidates[0]
+
+        b64_data_uri = None
+        if include_base64:
+            with Image.open(fpath) as img:
+                img = ImageOps.exif_transpose(img).convert("RGB")
+                img.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
+                buf = io.BytesIO()
+                img.save(buf, format="JPEG", quality=92)
+                b64_data_uri = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("utf-8")
+
+        return {
+            "found": True,
+            "filename": fname,
+            "mtime": mtime,
+            "imageUrl": f"/dslr/{fname}",
+            "base64Image": b64_data_uri,
+            "dslrDir": DSLR_DIR,
+        }
+    except Exception as e:
+        print("DSLR read error:", e)
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/dslr/images")
+def list_dslr_images(request: Request):
+    try:
+        base_url = str(request.base_url).rstrip("/")
+        os.makedirs(DSLR_DIR, exist_ok=True)
+        items = []
+        for fname in os.listdir(DSLR_DIR):
+            if fname.lower().endswith((".jpg", ".jpeg", ".png")):
+                fpath = os.path.join(DSLR_DIR, fname)
+                try:
+                    stat = os.stat(fpath)
+                    if stat.st_size > 0:
+                        items.append({
+                            "filename": fname,
+                            "imageUrl": f"/dslr/{fname}?t={int(stat.st_mtime)}",
+                            "mtime": stat.st_mtime,
+                            "createdAt": datetime.fromtimestamp(stat.st_mtime).isoformat(),
+                        })
+                except OSError:
+                    continue
+        items.sort(key=lambda x: x["mtime"], reverse=True)
+        return {"images": items, "dslrDir": DSLR_DIR}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/dslr/image/{filename}")
+def get_dslr_image_base64(filename: str):
+    try:
+        safe_name = os.path.basename(filename)
+        fpath = os.path.join(DSLR_DIR, safe_name)
+        if not os.path.isfile(fpath):
+            raise HTTPException(status_code=404, detail="DSLR image not found")
+
+        with Image.open(fpath) as img:
+            img = ImageOps.exif_transpose(img).convert("RGB")
+            img.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
+            buf = io.BytesIO()
+            img.save(buf, format="JPEG", quality=92)
+            b64_data_uri = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("utf-8")
+
+        return {"filename": safe_name, "base64Image": b64_data_uri}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.delete("/api/dslr/{filename}")
+def delete_dslr_image(filename: str):
+    try:
+        safe_name = os.path.basename(filename)
+        fpath = os.path.join(DSLR_DIR, safe_name)
+        if not os.path.isfile(fpath):
+            raise HTTPException(status_code=404, detail="DSLR image not found")
+        os.remove(fpath)
+        return {"deleted": True, "filename": safe_name}
     except HTTPException:
         raise
     except Exception as e:
@@ -376,6 +505,113 @@ def delete_guest(guest_id: int):
         conn.commit()
         conn.close()
         return {"deleted": True, "id": guest_id}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/dslr/latest")
+def get_latest_dslr_image(request: Request, include_base64: bool = True):
+    try:
+        base_url = str(request.base_url).rstrip("/")
+        os.makedirs(DSLR_DIR, exist_ok=True)
+        candidates = []
+        for fname in os.listdir(DSLR_DIR):
+            if fname.lower().endswith((".jpg", ".jpeg", ".png")):
+                fpath = os.path.join(DSLR_DIR, fname)
+                try:
+                    stat = os.stat(fpath)
+                    if stat.st_size > 0:
+                        candidates.append((stat.st_mtime, fname, fpath))
+                except OSError:
+                    continue
+
+        if not candidates:
+            return {"found": False, "dslrDir": DSLR_DIR}
+
+        candidates.sort(key=lambda x: x[0], reverse=True)
+        mtime, fname, fpath = candidates[0]
+
+        b64_data_uri = None
+        if include_base64:
+            with Image.open(fpath) as img:
+                img = ImageOps.exif_transpose(img).convert("RGB")
+                img.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
+                buf = io.BytesIO()
+                img.save(buf, format="JPEG", quality=92)
+                b64_data_uri = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("utf-8")
+
+        return {
+            "found": True,
+            "filename": fname,
+            "mtime": mtime,
+            "imageUrl": f"/dslr/{fname}",
+            "base64Image": b64_data_uri,
+            "dslrDir": DSLR_DIR,
+        }
+    except Exception as e:
+        print("DSLR read error:", e)
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/dslr/images")
+def list_dslr_images(request: Request):
+    try:
+        base_url = str(request.base_url).rstrip("/")
+        os.makedirs(DSLR_DIR, exist_ok=True)
+        items = []
+        for fname in os.listdir(DSLR_DIR):
+            if fname.lower().endswith((".jpg", ".jpeg", ".png")):
+                fpath = os.path.join(DSLR_DIR, fname)
+                try:
+                    stat = os.stat(fpath)
+                    if stat.st_size > 0:
+                        items.append({
+                            "filename": fname,
+                            "imageUrl": f"/dslr/{fname}?t={int(stat.st_mtime)}",
+                            "mtime": stat.st_mtime,
+                            "createdAt": datetime.fromtimestamp(stat.st_mtime).isoformat(),
+                        })
+                except OSError:
+                    continue
+        items.sort(key=lambda x: x["mtime"], reverse=True)
+        return {"images": items, "dslrDir": DSLR_DIR}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/dslr/image/{filename}")
+def get_dslr_image_base64(filename: str):
+    try:
+        safe_name = os.path.basename(filename)
+        fpath = os.path.join(DSLR_DIR, safe_name)
+        if not os.path.isfile(fpath):
+            raise HTTPException(status_code=404, detail="DSLR image not found")
+
+        with Image.open(fpath) as img:
+            img = ImageOps.exif_transpose(img).convert("RGB")
+            img.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
+            buf = io.BytesIO()
+            img.save(buf, format="JPEG", quality=92)
+            b64_data_uri = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("utf-8")
+
+        return {"filename": safe_name, "base64Image": b64_data_uri}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.delete("/api/dslr/{filename}")
+def delete_dslr_image(filename: str):
+    try:
+        safe_name = os.path.basename(filename)
+        fpath = os.path.join(DSLR_DIR, safe_name)
+        if not os.path.isfile(fpath):
+            raise HTTPException(status_code=404, detail="DSLR image not found")
+        os.remove(fpath)
+        return {"deleted": True, "filename": safe_name}
     except HTTPException:
         raise
     except Exception as e:

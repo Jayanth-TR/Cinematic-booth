@@ -26,6 +26,7 @@ __pycache__/
 *.db
 *.sqlite*
 backend/output/
+dslr/
 
 # Editor directories and files
 .vscode/*

@@ -1,8 +1,8 @@
 import axios from 'axios';
 
-// Create an axios instance pointing directly to the backend to bypass Vite proxy limits
+// Use relative /api path so Vite proxies to backend cleanly on both localhost and LAN IPs
 const api = axios.create({
-  baseURL: 'http://localhost:8000/api'
+  baseURL: '/api'
 });
 
 /**
@@ -38,6 +38,26 @@ export async function generateFinalImage(base64Image, theme, userName = '', gend
 export async function fetchGeneratedImages() {
   const response = await api.get('/images');
   return response.data.images || [];
+}
+
+export async function fetchLatestDslrImage(includeBase64 = true) {
+  const response = await api.get(`/dslr/latest?include_base64=${includeBase64}`);
+  return response.data;
+}
+
+export async function fetchDslrImages() {
+  const response = await api.get('/dslr/images');
+  return response.data.images || [];
+}
+
+export async function fetchDslrImageBase64(filename) {
+  const response = await api.get(`/dslr/image/${encodeURIComponent(filename)}`);
+  return response.data;
+}
+
+export async function deleteDslrImage(filename) {
+  const response = await api.delete(`/dslr/${encodeURIComponent(filename)}`);
+  return response.data;
 }
 
 export async function createGuest({ name, phone, gender }) {

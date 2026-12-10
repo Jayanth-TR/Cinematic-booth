@@ -2,13 +2,13 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
-import Landing from './components/Landing';
+import UsersGallery from './components/UsersGallery';
+import GenderSelection from './components/GenderSelection';
 import CameraScanner from './components/CameraScanner';
 import TemplateSelection from './components/TemplateSelection';
 import LoadingSequence from './components/LoadingSequence';
 import ResultScreen from './components/ResultScreen';
 import PrintGallery from './components/PrintGallery';
-import Dashboard from './components/Dashboard';
 import KioskWrapper from './components/KioskWrapper';
 import './index.css';
 
@@ -87,13 +87,15 @@ function App() {
       <Router>
         <KioskWrapper>
           <Routes>
-            <Route path="/" element={<Landing />} />
+            <Route path="/" element={<UsersGallery />} />
+            <Route path="/users" element={<UsersGallery />} />
+            <Route path="/select-gender" element={<GenderSelection />} />
             <Route path="/select-template" element={<TemplateSelection />} />
             <Route path="/scan" element={<CameraScanner />} />
             <Route path="/loading" element={<LoadingSequence />} />
             <Route path="/result" element={<ResultScreen />} />
             <Route path="/print" element={<PrintGallery />} />
-            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/dashboard" element={<PrintGallery />} />
           </Routes>
         </KioskWrapper>
       </Router>

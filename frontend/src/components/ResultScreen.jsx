@@ -8,7 +8,7 @@ export default function ResultScreen() {
   const [theme, setTheme] = useState(null);
   const [finalImage, setFinalImage] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
-  const userName = sessionStorage.getItem('userName') || 'Guest';
+  const userGender = sessionStorage.getItem('userGender') || 'Male';
 
   useEffect(() => {
     const savedTheme = sessionStorage.getItem('selectedTheme');
@@ -29,7 +29,8 @@ export default function ResultScreen() {
     sessionStorage.removeItem('userPhone');
     sessionStorage.removeItem('userGender');
     sessionStorage.removeItem('guestId');
-    navigate('/');
+    sessionStorage.removeItem('dslrFilename');
+    navigate('/users');
   };
 
   const handleDownload = async () => {
@@ -40,7 +41,7 @@ export default function ResultScreen() {
       const objUrl = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = objUrl;
-      link.download = `cinematic-${theme?.id || 'poster'}-${userName.toLowerCase().replace(/\s+/g, '-')}.jpg`;
+      link.download = `cinematic-${theme?.id || 'poster'}.jpg`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -83,7 +84,7 @@ export default function ResultScreen() {
           Your Portrait
         </Typography>
         <Typography variant="body2" sx={{ color: '#C89B3C', mt: 0.4, fontWeight: 700 }}>
-          {userName} {theme?.title ? `• ${theme.title}` : ''}
+          {theme?.title ? `${theme.title} (${userGender})` : `4×6 Portrait (${userGender})`}
         </Typography>
       </Box>
 
@@ -186,7 +187,7 @@ export default function ResultScreen() {
             '&:hover': { borderColor: '#FFFFFF', bgcolor: 'rgba(255, 255, 255, 0.08)' },
           }}
         >
-          Print Gallery
+          Dashboard / Print
         </Button>
 
         <Button
@@ -202,7 +203,7 @@ export default function ResultScreen() {
             '&:hover': { borderColor: '#FFFFFF', bgcolor: 'rgba(255, 255, 255, 0.08)' },
           }}
         >
-          New Guest
+          Back to Users
         </Button>
       </Box>
     </Box>

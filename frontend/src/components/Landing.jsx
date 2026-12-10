@@ -1,47 +1,14 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Box, Typography, Button, TextField, ToggleButton, ToggleButtonGroup } from '@mui/material';
-import { Printer, Users } from 'lucide-react';
-import { createGuest } from '../services/apiService';
+import { Box, Typography, Button, ToggleButton, ToggleButtonGroup } from '@mui/material';
+import { Printer } from 'lucide-react';
 
 export default function Landing() {
   const navigate = useNavigate();
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [gender, setGender] = useState('Male');
-  const [errorMsg, setErrorMsg] = useState('');
+  const [gender, setGender] = useState(sessionStorage.getItem('userGender') || 'Male');
 
-  const [submitting, setSubmitting] = useState(false);
-
-  const handleBegin = async () => {
-    const trimmed = name.trim();
-    const trimmedPhone = phone.trim();
-    const digitsOnly = trimmedPhone.replace(/\D/g, '');
-    if (!trimmed) {
-      setErrorMsg('Please enter your name to continue.');
-      return;
-    }
-    if (!trimmedPhone || digitsOnly.length < 7 || digitsOnly.length > 15) {
-      setErrorMsg('Please enter a valid phone number.');
-      return;
-    }
-    setErrorMsg('');
-    sessionStorage.setItem('userName', trimmed);
-    sessionStorage.setItem('userPhone', trimmedPhone);
+  const handleBegin = () => {
     sessionStorage.setItem('userGender', gender);
-
-    setSubmitting(true);
-    try {
-      const savedGuest = await createGuest({ name: trimmed, phone: trimmedPhone, gender });
-      if (savedGuest?.id) {
-        sessionStorage.setItem('guestId', String(savedGuest.id));
-      }
-    } catch (err) {
-      console.warn('Could not save guest to backend before navigation:', err);
-    } finally {
-      setSubmitting(false);
-    }
-
     navigate('/select-template');
   };
 
@@ -86,44 +53,24 @@ export default function Landing() {
         >
           Cinematic Studio
         </Typography>
-        <Box sx={{ display: 'flex', gap: 1.25 }}>
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<Users size={16} />}
-            onClick={() => navigate('/dashboard')}
-            sx={{
-              borderColor: 'rgba(255, 255, 255, 0.4)',
-              color: '#FFFFFF',
-              px: 2,
-              py: 0.75,
-              '&:hover': {
-                borderColor: '#FFFFFF',
-                bgcolor: 'rgba(255, 255, 255, 0.08)',
-              },
-            }}
-          >
-            Dashboard
-          </Button>
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<Printer size={16} />}
-            onClick={() => navigate('/print')}
-            sx={{
-              borderColor: 'rgba(255, 255, 255, 0.4)',
-              color: '#FFFFFF',
-              px: 2,
-              py: 0.75,
-              '&:hover': {
-                borderColor: '#FFFFFF',
-                bgcolor: 'rgba(255, 255, 255, 0.08)',
-              },
-            }}
-          >
-            Print Gallery
-          </Button>
-        </Box>
+        <Button
+          variant="outlined"
+          size="small"
+          startIcon={<Printer size={16} />}
+          onClick={() => navigate('/print')}
+          sx={{
+            borderColor: 'rgba(255, 255, 255, 0.4)',
+            color: '#FFFFFF',
+            px: 2,
+            py: 0.75,
+            '&:hover': {
+              borderColor: '#FFFFFF',
+              bgcolor: 'rgba(255, 255, 255, 0.08)',
+            },
+          }}
+        >
+          Print Gallery
+        </Button>
       </Box>
 
       {/* Main Content */}
@@ -166,7 +113,7 @@ export default function Landing() {
             lineHeight: 1.5,
           }}
         >
-          Enter your name, choose a movie theme, and get your final avatar.
+          Select your style, choose a movie layout, and capture your 4×6 portrait.
         </Typography>
 
         <Box
@@ -175,11 +122,12 @@ export default function Landing() {
             flexDirection: 'column',
             gap: 2.5,
             width: '100%',
-            maxWidth: '400px',
+            maxWidth: '380px',
             p: { xs: 2.5, sm: 3.5 },
-            bgcolor: '#241A14',
+            bgcolor: 'rgba(36, 26, 20, 0.86)',
+            backdropFilter: 'blur(8px)',
             borderRadius: 2,
-            border: '1px solid #463327',
+            border: '1px solid rgba(200, 155, 60, 0.35)',
             boxShadow: '0 12px 32px rgba(0, 0, 0, 0.35)',
             boxSizing: 'border-box',
             textAlign: 'left',
@@ -188,74 +136,7 @@ export default function Landing() {
           <Box>
             <Typography
               variant="caption"
-              sx={{ color: '#B8A394', display: 'block', mb: 0.75, fontWeight: 700 }}
-            >
-              Your Name
-            </Typography>
-            <TextField
-              fullWidth
-              placeholder="e.g., Arjun"
-              variant="outlined"
-              size="small"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                if (errorMsg) setErrorMsg('');
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') handleBegin();
-              }}
-              slotProps={{
-                input: { style: { color: '#F7EFE6', backgroundColor: '#18110D' } },
-              }}
-              sx={{
-                '& .MuiOutlinedInput-root': {
-                  '& fieldset': { borderColor: '#463327' },
-                  '&:hover fieldset': { borderColor: '#C89B3C' },
-                  '&.Mui-focused fieldset': { borderColor: '#C89B3C' },
-                },
-              }}
-            />
-          </Box>
-
-          <Box>
-            <Typography
-              variant="caption"
-              sx={{ color: '#B8A394', display: 'block', mb: 0.75, fontWeight: 700 }}
-            >
-              Phone Number
-            </Typography>
-            <TextField
-              fullWidth
-              type="tel"
-              placeholder="e.g., 9876543210"
-              variant="outlined"
-              size="small"
-              value={phone}
-              onChange={(e) => {
-                setPhone(e.target.value);
-                if (errorMsg) setErrorMsg('');
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') handleBegin();
-              }}
-              slotProps={{
-                input: { style: { color: '#F7EFE6', backgroundColor: '#18110D' } },
-              }}
-              sx={{
-                '& .MuiOutlinedInput-root': {
-                  '& fieldset': { borderColor: '#463327' },
-                  '&:hover fieldset': { borderColor: '#C89B3C' },
-                  '&.Mui-focused fieldset': { borderColor: '#C89B3C' },
-                },
-              }}
-            />
-          </Box>
-
-          <Box>
-            <Typography
-              variant="caption"
-              sx={{ color: '#B8A394', display: 'block', mb: 0.75, fontWeight: 700 }}
+              sx={{ color: '#B8A394', display: 'block', mb: 1, fontWeight: 700 }}
             >
               Select Gender
             </Typography>
@@ -263,7 +144,7 @@ export default function Landing() {
               value={gender}
               exclusive
               fullWidth
-              size="small"
+              size="medium"
               onChange={(_, val) => {
                 if (val) setGender(val);
               }}
@@ -274,7 +155,7 @@ export default function Landing() {
                   bgcolor: '#18110D',
                   fontWeight: 700,
                   textTransform: 'none',
-                  py: 0.9,
+                  py: 1.1,
                   '&.Mui-selected': {
                     color: '#18110D',
                     bgcolor: '#C89B3C',
@@ -291,16 +172,9 @@ export default function Landing() {
             </ToggleButtonGroup>
           </Box>
 
-          {errorMsg && (
-            <Typography variant="caption" sx={{ color: '#F87171', fontWeight: 700 }}>
-              {errorMsg}
-            </Typography>
-          )}
-
           <Button
             variant="contained"
             size="large"
-            disabled={submitting}
             onClick={handleBegin}
             sx={{
               bgcolor: '#FFFFFF',
@@ -314,7 +188,7 @@ export default function Landing() {
               },
             }}
           >
-            {submitting ? 'Saving...' : 'Continue'}
+            Choose Layout
           </Button>
         </Box>
       </Box>

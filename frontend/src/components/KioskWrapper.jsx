@@ -14,9 +14,10 @@ export default function KioskWrapper({ children }) {
   const startTimer = () => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     
-    // Don't timeout on landing, loading, dashboard, or print gallery
+    // Don't timeout on users gallery, loading, dashboard, or print gallery
     if (
       location.pathname === '/' ||
+      location.pathname === '/users' ||
       location.pathname === '/loading' ||
       location.pathname === '/dashboard' ||
       location.pathname === '/print'
