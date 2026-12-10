@@ -42,6 +42,8 @@ export default function LoadingSequence() {
         const result = await generateFinalImage(image, theme, userName, userGender, userPhone, guestId);
 
         sessionStorage.setItem('finalImageUrl', result.imageUrl);
+        sessionStorage.setItem('cloudinaryUrl', result.cloudinaryUrl || '');
+        sessionStorage.setItem('qrCodeUrl', result.qrCodeUrl || '');
         sessionStorage.setItem('generatedPrompt', theme.title || '');
         sessionStorage.setItem('tokenUsage', JSON.stringify(result.usage || {}));
 

@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Box, Typography, Button, Card, CardContent, Alert } from '@mui/material';
-import { Camera, Trash2, Sparkles, RefreshCw, Printer, Upload } from 'lucide-react';
+import { Camera, Trash2, Sparkles, RefreshCw, QrCode, Upload } from 'lucide-react';
 import { fetchDslrImages, fetchDslrImageBase64, deleteDslrImage } from '../services/apiService';
 
 const compressImage = (base64Str, maxWidth = 1024, maxHeight = 1024, quality = 0.92) => {
@@ -174,15 +174,15 @@ export default function UsersGallery() {
           <Button
             variant="outlined"
             size="small"
-            startIcon={<Printer size={15} />}
-            onClick={() => navigate('/print')}
+            startIcon={<QrCode size={15} />}
+            onClick={() => navigate('/dashboard')}
             sx={{
               borderColor: 'rgba(255, 255, 255, 0.45)',
               color: '#FFFFFF',
               '&:hover': { borderColor: '#FFFFFF', bgcolor: 'rgba(255, 255, 255, 0.08)' },
             }}
           >
-            Dashboard / Print
+            QR Gallery
           </Button>
           <Button
             variant="outlined"

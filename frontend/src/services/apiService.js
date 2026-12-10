@@ -26,6 +26,8 @@ export async function generateFinalImage(base64Image, theme, userName = '', gend
     // Return both the URL, processing time, and token usage metadata
     return {
       imageUrl: response.data.imageUrl,
+      cloudinaryUrl: response.data.cloudinaryUrl || '',
+      qrCodeUrl: response.data.qrCodeUrl || '',
       geminiProcessingTime: response.data.geminiProcessingTime,
       usage: response.data.usage
     };
@@ -38,6 +40,11 @@ export async function generateFinalImage(base64Image, theme, userName = '', gend
 export async function fetchGeneratedImages() {
   const response = await api.get('/images');
   return response.data.images || [];
+}
+
+export async function fetchImageQr(filename) {
+  const response = await api.post(`/images/${encodeURIComponent(filename)}/qr`);
+  return response.data;
 }
 
 export async function fetchLatestDslrImage(includeBase64 = true) {

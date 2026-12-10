@@ -9,6 +9,9 @@ import uuid
 from datetime import datetime
 from typing import Optional
 from PIL import Image, ImageOps
+import cloudinary
+import cloudinary.uploader
+import qrcode
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -41,6 +44,39 @@ app.add_middleware(
 
 api_key = os.getenv("VITE_GEMINI_API_KEY") or os.getenv("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key)
+
+cloudinary.config(
+    cloud_name=os.getenv("CLOUDINARY_CLOUD_NAME"),
+    api_key=os.getenv("CLOUDINARY_API_KEY"),
+    api_secret=os.getenv("CLOUDINARY_API_SECRET"),
+    secure=True,
+)
+
+def upload_to_cloudinary(filepath: str) -> str:
+    upload_preset = os.getenv("CLOUDINARY_UPLOAD_PRESET")
+    if upload_preset:
+        res = cloudinary.uploader.unsigned_upload(
+            filepath,
+            upload_preset,
+            folder="final-images",
+            resource_type="image",
+        )
+    else:
+        res = cloudinary.uploader.upload(
+            filepath,
+            folder="final-images",
+            resource_type="image",
+        )
+    return res["secure_url"]
+
+def make_qr_data_url(target_url: str) -> str:
+    qr = qrcode.QRCode(version=1, box_size=8, border=2)
+    qr.add_data(target_url)
+    qr.make(fit=True)
+    img = qr.make_image(fill_color="#18110D", back_color="#FFFFFF").convert("RGB")
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("utf-8")
 
 class ImageRequest(BaseModel):
     base64Image: str
@@ -221,11 +257,21 @@ def generate_final_image(req: ImageRequest, request: Request):
         
         print(f"Saved generated image to {filepath}")
 
+        cloudinary_url = ""
+        qr_code_url = ""
+        try:
+            cloudinary_url = upload_to_cloudinary(filepath)
+            qr_code_url = make_qr_data_url(cloudinary_url)
+            print(f"Uploaded to Cloudinary: {cloudinary_url}")
+        except Exception as cloud_err:
+            print(f"[WARN] Cloudinary upload failed: {cloud_err}")
+
         save_metadata_entry(filename, {
             "userName": req.userName or "",
             "userPhone": req.userPhone or "",
             "themeTitle": req.themeTitle,
             "gender": req.gender or "",
+            "cloudinaryUrl": cloudinary_url,
             "createdAt": datetime.now().isoformat()
         })
 
@@ -258,6 +304,8 @@ def generate_final_image(req: ImageRequest, request: Request):
         
         return {
             "imageUrl": f"/output/{filename}",
+            "cloudinaryUrl": cloudinary_url,
+            "qrCodeUrl": qr_code_url,
             "geminiProcessingTime": elapsed_time,
             "usage": {
                 "promptTokens": prompt_tokens,
@@ -283,9 +331,12 @@ def list_generated_images(request: Request):
                 fpath = os.path.join(output_dir, fname)
                 mtime = os.path.getmtime(fpath)
                 meta = metadata.get(fname, {})
+                cloud_url = meta.get("cloudinaryUrl", "")
                 files.append({
                     "filename": fname,
                     "imageUrl": f"/output/{fname}",
+                    "cloudinaryUrl": cloud_url,
+                    "qrCodeUrl": make_qr_data_url(cloud_url) if cloud_url else "",
                     "userName": meta.get("userName", ""),
                     "userPhone": meta.get("userPhone", ""),
                     "themeTitle": meta.get("themeTitle", ""),
@@ -299,6 +350,31 @@ def list_generated_images(request: Request):
         return {"images": files}
     except Exception as e:
         print("Error listing images:", e)
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/api/images/{filename}/qr")
+def get_or_create_image_qr(filename: str):
+    try:
+        safe_name = os.path.basename(filename)
+        fpath = os.path.join("output", safe_name)
+        if not os.path.isfile(fpath):
+            raise HTTPException(status_code=404, detail="Generated image not found")
+
+        metadata = load_metadata()
+        entry = metadata.get(safe_name, {})
+        cloud_url = entry.get("cloudinaryUrl", "")
+        if not cloud_url:
+            cloud_url = upload_to_cloudinary(fpath)
+            entry["cloudinaryUrl"] = cloud_url
+            save_metadata_entry(safe_name, entry)
+
+        qr_code_url = make_qr_data_url(cloud_url)
+        return {"filename": safe_name, "cloudinaryUrl": cloud_url, "qrCodeUrl": qr_code_url}
+    except HTTPException:
+        raise
+    except Exception as e:
+        print("QR generation error:", e)
         raise HTTPException(status_code=500, detail=str(e))
 
 
